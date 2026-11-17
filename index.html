@@ -140,7 +140,7 @@ header,.hb{flex-wrap:wrap}
 <div class="card"><div id="tl"></div></div>
 <div class="sec"><p class="lab">Horario y roles</p><div class="tools">
 <button class="t" id="up">Reemplazar horario (imagen)</button><input type="file" id="f" accept="image/*" hidden>
-<button class="t" id="rs">Restaurar 9–13 nov</button>
+<button class="t" id="rs">Restaurar 17–20 nov</button>
 <button class="t" id="upr">Reemplazar roles (imagen)</button><input type="file" id="fr" accept="image/*" hidden>
 <button class="t" id="rsr">Restaurar roles</button>
 <label class="mut">Hora de prueba <input type="time" id="sim"></label></div></div>
@@ -168,11 +168,11 @@ let DESC={"Abrir puertas":"Ayudar al alumno a bajar del auto y sus cosas, dirigi
 let RR=[{role:"Comedor",menor:"C",mayor:"D",only:0},{role:"Patio trasero",menor:"B2",mayor:"E",only:0},{role:"Patio delantero",menor:"B1",mayor:"F",only:2},{role:"Tarja",menor:"D",mayor:"F",only:1}];
 const RD=JSON.stringify({ENT,SAL,DESC,RR});
 const GM=["A","B1","B2","C"],GY=["D","E","F"];
-const AO=[0,6,5,4,3],DO=[4,3,2,1,0];
-function def(){const days=[];for(let d=0;d<5;d++){const o={};GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(AO[d]+i+r)%7]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(DO[d]+i+r)%7]));days.push(o)}return{label:"9 al 13 de noviembre 2026",days}}
+const AO=[null,2,1,0,6],DO=[null,6,5,4,3],DTS=Date.UTC(2026,10,17,12);
+function def(){const days=[];for(let d=0;d<5;d++){const o={};if(AO[d]===null){days.push({off:"Día de asueto"});continue}GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(AO[d]+i+r)%7]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(DO[d]+i+r)%7]));days.push(o)}return{label:"17 al 20 de noviembre 2026",days}}
 let sch=def(),sub="Lecto",day=0;
 try{const rl=localStorage.getItem("roles");if(rl){const o=JSON.parse(rl);ENT=o.ENT;SAL=o.SAL;DESC=o.DESC;RR=o.RR}}catch(e){}
-try{const a=localStorage.getItem("sch");if(a)sch=JSON.parse(a);const b=localStorage.getItem("sub");if(S.includes(b))sub=b}catch(e){}
+try{const a=localStorage.getItem("sch");if(a){const o=JSON.parse(a);if(o.ts&&o.ts>DTS)sch=o}const b=localStorage.getItem("sub");if(S.includes(b))sub=b}catch(e){}
 const wd=new Date().getDay();day=wd>=1&&wd<=5?wd-1:0;
 const DN=["Lun","Mar","Mié","Jue","Vie"];
 const fm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
@@ -182,7 +182,7 @@ let th=null;try{th=localStorage.getItem("th")}catch(e){}
 theme(th||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
 $("th").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 function slots(d){const r=[];[...GM,...GY].forEach(g=>{const tm=GM.includes(g)?MEN:MAY;(sch.days[d][g]||[]).forEach((s,i)=>r.push({g,s:tm[i][0],e:tm[i][1],subj:s}))});return r}
-function events(d,sb){const mine=slots(d).filter(x=>x.subj===sb).sort((a,b)=>a.s-b.s),tc=T[sb],ev=[];
+function events(d,sb){if(sch.days[d].off)return[];const mine=slots(d).filter(x=>x.subj===sb).sort((a,b)=>a.s-b.s),tc=T[sb],ev=[];
 ev.push({s:450,e:480,k:"role",n:"Entrada",role:ENT[tc]});
 mine.forEach(x=>ev.push({s:x.s,e:x.e,k:"class",n:"Clase · grupo "+x.g}));
 const fr=[];let c=480;mine.forEach(x=>{if(x.s>c)fr.push([c,x.s]);c=Math.max(c,x.e)});if(c<900)fr.push([c,900]);
@@ -199,6 +199,7 @@ function head(){$("wk").textContent="Semana: "+sch.label;
 $("subs").innerHTML="";S.forEach(s=>{const b=document.createElement("button");b.className="chip"+(s===sub?" on":" off");b.style.background=COL[s][0];b.style.color=COL[s][1];b.textContent=s;b.onclick=()=>{sub=s;try{localStorage.setItem("sub",s)}catch(e){}head();draw()};$("subs").append(b)});
 $("days").innerHTML="";DN.forEach((n,i)=>{const b=document.createElement("button");b.className="day"+(i===day?" on":"");b.textContent=n;b.onclick=()=>{day=i;head();draw()};$("days").append(b)})}
 function draw(){const ev=events(day,sub),tl=$("tl");tl.style.height=(930-T0)*PX+"px";tl.innerHTML="";
+if(sch.days[day].off){const b=document.createElement("div");b.className="ev role";b.style.cssText="top:0;height:150px;display:flex;align-items:center;justify-content:center;background:#7ad257;color:#1d1d1b;font-weight:700;font-size:20px";b.textContent=sch.days[day].off;tl.append(b)}
 for(let m=480;m<=930;m+=60){const t=document.createElement("div");t.className="tick";t.style.top=(m-T0)*PX+"px";t.textContent=fm(m);tl.append(t)}
 ev.forEach((x,i)=>{const d=document.createElement("div");d.className="ev "+x.k;d.style.setProperty("--i",i);d.style.top=(x.s-T0)*PX+"px";d.style.height=(x.e-x.s)*PX-4+"px";
 if(x.k==="class"){const c=COL[sub];d.style.background=c[0];d.style.color=c[1]}
@@ -209,7 +210,8 @@ function tick(){const n=nowMin(),ev=events(day,sub),nl=$("nowl");if(!nl)return;
 const real=$("sim").value||new Date().getDay()-1===day;
 nl.style.display=real&&n>=T0&&n<=930?"block":"none";nl.style.top=(n-T0)*PX+"px";nl.firstChild.textContent=fm(Math.floor(n));
 let cls="",h="",pre="",mom="";
-if(!real)h="Mostrando "+DN[day]+". La línea de “ahora” aparece solo el día de hoy.";
+if(sch.days[day].off){h="<div><b>"+sch.days[day].off+"</b> · no hay clases ni guardias.</div>";mom="off"}
+else if(!real)h="Mostrando "+DN[day]+". La línea de “ahora” aparece solo el día de hoy.";
 else{const cur=ev.find(x=>n>=x.s&&n<x.e),nx=ev.find(x=>x.s>n&&x.s-n<=5&&x.k!=="free"&&x.k!=="class");
 mom=cur?cur.k:(ev.find(x=>x.s>n)?"":"done");const cl=ev.filter(x=>x.k==="class"),lc=cl[cl.length-1],ce=cl.find(x=>x.e>n&&x.e-n<=(x===lc?10:5));
 if(ce){cls="warn";const mn=Math.ceil(ce.e-n);pre=ce===lc?"<div>Comenzar limpieza · faltan "+mn+" min (termina "+fm(ce.e)+")</div><small>Última clase · "+ce.n+"</small>":"<div>En "+mn+" min termina la clase ("+fm(ce.e)+")</div><small>"+ce.n+"</small>"}
@@ -226,12 +228,12 @@ $("go").onclick=ok;$("gc").onclick=()=>end(false);i.onkeydown=e=>{if(e.key==="En
 $("up").onclick=async()=>{if(await ask())$("f").click()};
 $("f").onchange=async e=>{const file=e.target.files[0];if(!file)return;const m=$("msg");m.textContent="Leyendo imagen…";
 try{const sm=await claude.use("sample");if(!sm){m.textContent="Leer imágenes no está disponible en esta vista.";return}
-const p="Esta imagen es un horario semanal escolar (lunes a viernes). Cada día tiene grupos A,B1,B2,C (columnas izquierdas, 6 clases cada uno, ignora filas grises de receso) y D,E,F (columnas derechas, 6 clases). Responde SOLO JSON sin texto extra: {\"label\":\"texto de la semana\",\"days\":[{\"A\":[6 materias],\"B1\":[...],\"B2\":[...],\"C\":[...],\"D\":[...],\"E\":[...],\"F\":[...]} x5 días]}. Cada materia debe ser exactamente una de: Matemáticas, Humanidades, StudyHall, CODE, Ajedrez, Inglés, Lecto. Orden de arriba hacia abajo.";
+const p="Esta imagen es un horario semanal escolar (lunes a viernes). Cada día tiene grupos A,B1,B2,C (columnas izquierdas, 6 clases cada uno, ignora filas grises de receso) y D,E,F (columnas derechas, 6 clases). Responde SOLO JSON sin texto extra: {\"label\":\"texto de la semana\",\"days\":[{\"A\":[6 materias],\"B1\":[...],\"B2\":[...],\"C\":[...],\"D\":[...],\"E\":[...],\"F\":[...]} x5 días]}. Cada materia debe ser exactamente una de: Matemáticas, Humanidades, StudyHall, CODE, Ajedrez, Inglés, Lecto. Orden de arriba hacia abajo. Si un día dice DIA DE ASUETO, usa {\"off\":\"Día de asueto\"} para ese día en lugar de los grupos.";
 const r=await sm(p,{images:[file],modelTier:"complex",cache:false});
 const j=JSON.parse(r.text.replace(/```json|```/g,"").trim());
 if(!j.days||j.days.length!==5)throw 0;
-for(const d of j.days)for(const g of [...GM,...GY])if(!d[g]||d[g].length!==6||d[g].some(s=>!S.includes(s)))throw 0;
-sch={label:j.label||"Semana nueva",days:j.days};try{localStorage.setItem("sch",JSON.stringify(sch))}catch(e){}
+for(const d of j.days)if(!d.off)for(const g of [...GM,...GY])if(!d[g]||d[g].length!==6||d[g].some(s=>!S.includes(s)))throw 0;
+sch={label:j.label||"Semana nueva",days:j.days,ts:Date.now()};try{localStorage.setItem("sch",JSON.stringify(sch))}catch(e){}
 head();draw();m.textContent="Horario actualizado. Revísalo; si algo salió mal, vuelve a subir la imagen."}
 catch(x){m.textContent="No pude leer la imagen con seguridad. Prueba con una captura más nítida."}
 e.target.value=""};
@@ -258,7 +260,7 @@ const PH=["Hoy no controlas todo, pero sí cómo respondes. Empieza por ahí.","
 const di=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
 const QS=["No nos afectan las cosas, sino la opinión que tenemos de ellas. — Epicteto","Hay cosas que dependen de nosotros y otras que no. Ocúpate de las primeras. — Epicteto","No pidas que las cosas ocurran como quieres; quiere que ocurran como ocurren, y serás feliz. — Epicteto","Ninguna cosa grande se crea de repente. — Epicteto","Primero decide quién quieres ser; después haz lo que tengas que hacer. — Epicteto","Nadie es libre si no es dueño de sí mismo. — Epicteto","Lo que se interpone en el camino se convierte en el camino. — Marco Aurelio","Ya no discutas cómo es un buen hombre: sé uno. — Marco Aurelio","Haz cada acto como si fuera el último de tu vida. — Marco Aurelio","Si algo externo te angustia, no es la cosa, sino tu juicio sobre ella; y puedes cambiarlo ahora mismo. — Marco Aurelio","Cuando te cueste levantarte, recuerda que naciste para trabajar como persona. — Marco Aurelio","El mejor modo de vengarte es no parecerte a quien te hizo daño. — Marco Aurelio","Siempre puedes retirarte a ti mismo: tu mente es tu mejor refugio. — Marco Aurelio","No es que tengamos poco tiempo, sino que perdemos mucho. — Séneca","Sufrimos más en la imaginación que en la realidad. — Séneca","Mientras aplazamos la vida, ella se va pasando. — Séneca","Ningún viento es favorable para quien no sabe a qué puerto va. — Séneca","Como el cuerpo se fortalece con el esfuerzo, la mente se fortalece con las dificultades. — Séneca","Desgraciado quien nunca conoció la adversidad: no se ha puesto a prueba. — Séneca","Una vida sin examen no merece ser vivida. — Sócrates","La primera y mejor de las victorias es vencerse a uno mismo. — Platón","El viaje de mil millas empieza con un solo paso. — Lao-Tsé","Nadie se baña dos veces en el mismo río. — Heráclito","La felicidad es vivir con buen fluir. — Zenón de Citio"];
 let daily=QS[((di%QS.length)+QS.length)%QS.length];$("ph").textContent=daily;
-let GMo="";const MP={rest:["Descanso","Respira hondo y toma agua. Te lo ganaste."],free:["Hora libre","Aprovecha para estirarte un poco."],done:["¡Buen trabajo!","Terminaste tus clases. Cierra el día con calma."]};
+let GMo="";const MP={off:["Día de asueto","Hoy toca descansar de verdad."],rest:["Descanso","Respira hondo y toma agua. Te lo ganaste."],free:["Hora libre","Aprovecha para estirarte un poco."],done:["¡Buen trabajo!","Terminaste tus clases. Cierra el día con calma."]};
 function ctx(m){if(MP[m])return MP[m];const h=new Date().getHours(),g=h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches";return[g+" · frase del día",(new Date().getDay()===5?"¡Ya es viernes! ":"")+daily]}
 function speak(h,m){const p=$("pet");if(h){$("ph").innerHTML=h;$("lb").textContent="Aviso";p.classList.add("talk")}else{const o=ctx(m);$("ph").textContent=o[1];$("lb").textContent=o[0];p.classList.remove("talk")}}
 let hid=false;try{hid=localStorage.getItem("pet")==="0"}catch(e){}
