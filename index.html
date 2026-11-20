@@ -114,7 +114,11 @@ header,.hb{flex-wrap:wrap}
 .gt{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--bg)}
 .gt h4{margin:0 0 6px;display:flex;align-items:center;gap:8px;font-size:15px}
 .gt h4 i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.gt p{margin:3px 0;font-size:14px}#wbtn.on{background:var(--tx);color:var(--bg)}
+.gt p{margin:3px 0;font-size:14px}
+.tick{transform:translateY(4px)}
+.ev{overflow-wrap:anywhere}
+.ev.role,.ev.rest{display:flex;flex-direction:column;justify-content:center}
+@media (max-width:480px){.ev.role,.ev.rest,.ev.free{padding:10px 14px;font-size:15px}.ev.role b,.ev.rest b{font-size:16px}#tl{margin-left:46px}.tick{left:-46px;width:40px;font-size:11px}.card{padding-left:8px;padding-right:12px}}#wbtn.on{background:var(--tx);color:var(--bg)}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 :root[data-hc="1"]{--bg:#fff;--card:#fff;--tx:#000;--mut:#222;--ln:#000;--sh:none}
 :root[data-hc="1"][data-theme="dark"]{--bg:#000;--card:#000;--tx:#fff;--mut:#e6e6e6;--ln:#fff}
@@ -176,7 +180,7 @@ try{const a=localStorage.getItem("sch");if(a){const o=JSON.parse(a);if(o.ts&&o.t
 const wd=new Date().getDay();day=wd>=1&&wd<=5?wd-1:0;
 const DN=["Lun","Mar","Mié","Jue","Vie"];
 const fm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-const $=id=>document.getElementById(id),PX=2.4,T0=450;
+const $=id=>document.getElementById(id),PX=2.4,T0=450;let LY=[];
 function theme(t){document.documentElement.dataset.theme=t;$("th").textContent=t==="dark"?"☀️":"🌙";try{localStorage.setItem("th",t)}catch(e){}}
 let th=null;try{th=localStorage.getItem("th")}catch(e){}
 theme(th||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
@@ -198,17 +202,17 @@ function nowMin(){const v=$("sim").value;if(v){const[h,m]=v.split(":").map(Numbe
 function head(){$("wk").textContent="Semana: "+sch.label;
 $("subs").innerHTML="";S.forEach(s=>{const b=document.createElement("button");b.className="chip"+(s===sub?" on":" off");b.style.background=COL[s][0];b.style.color=COL[s][1];b.textContent=s;b.onclick=()=>{sub=s;try{localStorage.setItem("sub",s)}catch(e){}head();draw()};$("subs").append(b)});
 $("days").innerHTML="";DN.forEach((n,i)=>{const b=document.createElement("button");b.className="day"+(i===day?" on":"");b.textContent=n;b.onclick=()=>{day=i;head();draw()};$("days").append(b)})}
-function draw(){const ev=events(day,sub),tl=$("tl");tl.style.height=(930-T0)*PX+"px";tl.innerHTML="";
+function draw(){const ev=events(day,sub),tl=$("tl");tl.innerHTML="";LY=[];let y=0;
 if(sch.days[day].off){const b=document.createElement("div");b.className="ev role";b.style.cssText="top:0;height:150px;display:flex;align-items:center;justify-content:center;background:#7ad257;color:#1d1d1b;font-weight:700;font-size:20px";b.textContent=sch.days[day].off;tl.append(b)}
-for(let m=480;m<=930;m+=60){const t=document.createElement("div");t.className="tick";t.style.top=(m-T0)*PX+"px";t.textContent=fm(m);tl.append(t)}
-ev.forEach((x,i)=>{const d=document.createElement("div");d.className="ev "+x.k;d.style.setProperty("--i",i);d.style.top=(x.s-T0)*PX+"px";d.style.height=(x.e-x.s)*PX-4+"px";
+
+ev.forEach((x,i)=>{const d=document.createElement("div");d.className="ev "+x.k;d.style.setProperty("--i",i);const h=x.k==="class"?Math.max(96,(x.e-x.s)*1.8):x.k==="free"?72:128;LY.push({s:x.s,e:x.e,top:y,h});d.style.top=y+"px";d.style.height=h-8+"px";const tk=document.createElement("div");tk.className="tick";tk.style.top=y+"px";tk.textContent=fm(x.s);tl.append(tk);y+=h;
 if(x.k==="class"){const c=COL[sub];d.style.background=c[0];d.style.color=c[1]}
 d.innerHTML="<b>"+x.n+" · "+fm(x.s)+"–"+fm(x.e)+"</b>"+(x.role?"Rol: "+x.role:x.k==="rest"?"Sin rol":"");tl.append(d)});
-const nl=document.createElement("div");nl.id="nowl";nl.innerHTML="<span></span>";tl.append(nl);last="";tick()}
+tl.style.height=Math.max(y,sch.days[day].off?158:0)+"px";const nl=document.createElement("div");nl.id="nowl";nl.innerHTML="<span></span>";tl.append(nl);last="";tick()}
 let last="";
 function tick(){const n=nowMin(),ev=events(day,sub),nl=$("nowl");if(!nl)return;
 const real=$("sim").value||new Date().getDay()-1===day;
-nl.style.display=real&&n>=T0&&n<=930?"block":"none";nl.style.top=(n-T0)*PX+"px";nl.firstChild.textContent=fm(Math.floor(n));
+const q=LY.find(z=>n>=z.s&&n<z.e);nl.style.display=real&&q?"block":"none";nl.style.top=(q?q.top+(n-q.s)/(q.e-q.s)*(q.h-8):0)+"px";nl.firstChild.textContent=fm(Math.floor(n));
 let cls="",h="",pre="",mom="";
 if(sch.days[day].off){h="<div><b>"+sch.days[day].off+"</b> · no hay clases ni guardias.</div>";mom="off"}
 else if(!real)h="Mostrando "+DN[day]+". La línea de “ahora” aparece solo el día de hoy.";
