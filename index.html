@@ -144,7 +144,7 @@ header,.hb{flex-wrap:wrap}
 <div class="card"><div id="tl"></div></div>
 <div class="sec"><p class="lab">Horario y roles</p><div class="tools">
 <button class="t" id="up">Reemplazar horario (imagen)</button><input type="file" id="f" accept="image/*" hidden>
-<button class="t" id="rs">Restaurar 17–20 nov</button>
+<button class="t" id="rs">Restaurar 23–26 nov</button>
 <button class="t" id="upr">Reemplazar roles (imagen)</button><input type="file" id="fr" accept="image/*" hidden>
 <button class="t" id="rsr">Restaurar roles</button>
 <label class="mut">Hora de prueba <input type="time" id="sim"></label></div></div>
@@ -172,8 +172,8 @@ let DESC={"Abrir puertas":"Ayudar al alumno a bajar del auto y sus cosas, dirigi
 let RR=[{role:"Comedor",menor:"C",mayor:"D",only:0},{role:"Patio trasero",menor:"B2",mayor:"E",only:0},{role:"Patio delantero",menor:"B1",mayor:"F",only:2},{role:"Tarja",menor:"D",mayor:"F",only:1}];
 const RD=JSON.stringify({ENT,SAL,DESC,RR});
 const GM=["A","B1","B2","C"],GY=["D","E","F"];
-const AO=[null,2,1,0,6],DO=[null,6,5,4,3],DTS=Date.UTC(2026,10,17,12);
-function def(){const days=[];for(let d=0;d<5;d++){const o={};if(AO[d]===null){days.push({off:"Día de asueto"});continue}GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(AO[d]+i+r)%7]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(DO[d]+i+r)%7]));days.push(o)}return{label:"17 al 20 de noviembre 2026",days}}
+const AO=[5,4,3,2,null],DO=[2,1,0,6,null],DTS=Date.UTC(2026,10,23,12);
+function def(){const days=[];for(let d=0;d<5;d++){const o={};if(AO[d]===null){days.push({off:"Capacitación docente"});continue}GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(AO[d]+i+r)%7]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(DO[d]+i+r)%7]));days.push(o)}return{label:"23 al 26 de noviembre 2026",days}}
 let sch=def(),sub="Lecto",day=0;
 try{const rl=localStorage.getItem("roles");if(rl){const o=JSON.parse(rl);ENT=o.ENT;SAL=o.SAL;DESC=o.DESC;RR=o.RR}}catch(e){}
 try{const a=localStorage.getItem("sch");if(a){const o=JSON.parse(a);if(o.ts&&o.ts>DTS)sch=o}const b=localStorage.getItem("sub");if(S.includes(b))sub=b}catch(e){}
@@ -232,7 +232,7 @@ $("go").onclick=ok;$("gc").onclick=()=>end(false);i.onkeydown=e=>{if(e.key==="En
 $("up").onclick=async()=>{if(await ask())$("f").click()};
 $("f").onchange=async e=>{const file=e.target.files[0];if(!file)return;const m=$("msg");m.textContent="Leyendo imagen…";
 try{const sm=await claude.use("sample");if(!sm){m.textContent="Leer imágenes no está disponible en esta vista.";return}
-const p="Esta imagen es un horario semanal escolar (lunes a viernes). Cada día tiene grupos A,B1,B2,C (columnas izquierdas, 6 clases cada uno, ignora filas grises de receso) y D,E,F (columnas derechas, 6 clases). Responde SOLO JSON sin texto extra: {\"label\":\"texto de la semana\",\"days\":[{\"A\":[6 materias],\"B1\":[...],\"B2\":[...],\"C\":[...],\"D\":[...],\"E\":[...],\"F\":[...]} x5 días]}. Cada materia debe ser exactamente una de: Matemáticas, Humanidades, StudyHall, CODE, Ajedrez, Inglés, Lecto. Orden de arriba hacia abajo. Si un día dice DIA DE ASUETO, usa {\"off\":\"Día de asueto\"} para ese día en lugar de los grupos.";
+const p="Esta imagen es un horario semanal escolar (lunes a viernes). Cada día tiene grupos A,B1,B2,C (columnas izquierdas, 6 clases cada uno, ignora filas grises de receso) y D,E,F (columnas derechas, 6 clases). Responde SOLO JSON sin texto extra: {\"label\":\"texto de la semana\",\"days\":[{\"A\":[6 materias],\"B1\":[...],\"B2\":[...],\"C\":[...],\"D\":[...],\"E\":[...],\"F\":[...]} x5 días]}. Cada materia debe ser exactamente una de: Matemáticas, Humanidades, StudyHall, CODE, Ajedrez, Inglés, Lecto. Orden de arriba hacia abajo. Si un día no tiene clases (ASUETO, CAPACITACIÓN, etc.), usa {\"off\":\"texto del cartel\"} para ese día en lugar de los grupos.";
 const r=await sm(p,{images:[file],modelTier:"complex",cache:false});
 const j=JSON.parse(r.text.replace(/```json|```/g,"").trim());
 if(!j.days||j.days.length!==5)throw 0;
