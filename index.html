@@ -109,16 +109,17 @@ input[type=time]{background:var(--card);color:var(--tx);border:1px solid var(--l
 #wcv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 #wbtn{height:44px;padding:0 16px;font-weight:600}
 header,.hb{flex-wrap:wrap}
-#gd,#bd{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.4);backdrop-filter:blur(4px)}#gd.on,#bd.on{display:flex}
-#gd .box,#bd .box{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:22px 22px 0 0;box-shadow:var(--sh);padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:640px;max-height:85vh;overflow:auto;animation:up .35s cubic-bezier(.2,.7,.2,1)}
+#gd,#bd,#rp{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.4);backdrop-filter:blur(4px)}#gd.on,#bd.on,#rp.on{display:flex}
+#gd .box,#bd .box,#rp .box{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:22px 22px 0 0;box-shadow:var(--sh);padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:640px;max-height:85vh;overflow:auto;animation:up .35s cubic-bezier(.2,.7,.2,1)}
 .gt{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--bg)}
 .gt h4{margin:0 0 6px;display:flex;align-items:center;gap:8px;font-size:15px}
 .gt h4 i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .gt p{margin:3px 0;font-size:14px}
 .br{display:grid;grid-template-columns:44px 1fr 1.6fr;gap:8px;margin:10px 0 0;align-items:center}
-#bd select,#bd input{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:15px;width:100%}
-#bd .bo{margin-top:6px}#bl{margin:12px 0 6px}
+#bd select,#bd input,#rp select{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:15px;width:100%}
+#bd .bo{margin-top:6px}#bl{margin:12px 0 6px}.rr{display:grid;gap:8px;margin:8px 0;align-items:center}
 .tick{transform:translateY(4px)}
+.ev.fest{background:#7ad257;color:#1d1d1b;border:0;font-weight:700}
 .ev{overflow-wrap:anywhere}
 .ev.role,.ev.rest{display:flex;flex-direction:column;justify-content:center}
 @media (max-width:480px){.ev.role,.ev.rest,.ev.free{padding:10px 14px;font-size:15px}.ev.role b,.ev.rest b{font-size:16px}#tl{margin-left:46px}.tick{left:-46px;width:40px;font-size:11px}.card{padding-left:8px;padding-right:12px}}#wbtn.on{background:var(--tx);color:var(--bg)}
@@ -147,8 +148,8 @@ header,.hb{flex-wrap:wrap}
 <div class="card"><div id="tl"></div></div>
 <div class="sec"><p class="lab">Horario y roles</p><div class="tools">
 <button class="t" id="bld">Armar horario</button><button class="t" id="up">Reemplazar horario (imagen)</button><input type="file" id="f" accept="image/*" hidden>
-<button class="t" id="rs">Restaurar 23–26 nov</button>
-<button class="t" id="upr">Reemplazar roles (imagen)</button><input type="file" id="fr" accept="image/*" hidden>
+<button class="t" id="rs">Restaurar 7–11 dic</button>
+<button class="t" id="rld">Armar roles</button><button class="t" id="upr">Reemplazar roles (imagen)</button><input type="file" id="fr" accept="image/*" hidden>
 <button class="t" id="rsr">Restaurar roles</button>
 <label class="mut">Hora de prueba <input type="time" id="sim"></label></div></div>
 <p id="msg"></p>
@@ -163,6 +164,11 @@ header,.hb{flex-wrap:wrap}
 </div></div>
 <div id="gd"><div class="box"><div class="sh"><b>Guardias de todos</b><button class="t" id="gx">Cerrar</button></div><div class="seg" id="gdd" style="margin-top:14px"></div><div id="gdl"></div></div></div>
 <div id="bd"><div class="box"><div class="sh"><b>Armar horario</b><button class="t" id="bx">Cerrar</button></div><p class="mut">Para cada día elige qué materia tiene un grupo a las 8:00 (por ejemplo, A o D). La página calcula el resto del día.</p><input id="bl" placeholder="Semana (ej. 30 nov al 3 dic)"><div id="br"></div><div class="row" style="margin-top:16px"><button class="t" id="bauto">Autocompletar desde el primer día</button><button class="t" id="bsave" style="font-weight:700">Guardar horario</button></div></div></div>
+<div id="rp"><div class="box"><div class="sh"><b>Armar roles</b><button class="t" id="rx">Cerrar</button></div><p class="mut">Asigna cada guardia a mano, o usa el dado para que la página sugiera una distribución al azar. Puedes ajustarla antes de guardar.</p><div class="row" style="margin-top:12px"><button class="t" id="rsug">🎲 Sugerir todo al azar</button></div>
+<div class="sh"><p class="lab">Entrada</p><button class="t" id="sE">🎲</button></div><div id="rE"></div>
+<div class="sh"><p class="lab">Receso (según el último grupo)</p><button class="t" id="sC">🎲</button></div><div class="rr mut" style="grid-template-columns:1.2fr 1fr 1fr"><span></span><span>Menor</span><span>Mayor</span></div><div id="rC"></div>
+<div class="sh"><p class="lab">Salida</p><button class="t" id="sS">🎲</button></div><div id="rS"></div>
+<div class="row" style="margin-top:18px"><button class="t" id="rsave" style="font-weight:700">Guardar roles</button></div></div></div>
 <script>
 const S=["Matemáticas","Humanidades","StudyHall","CODE","Ajedrez","Inglés","Lecto"];
 const COL={"Matemáticas":["#4a86c7","#fff"],"Humanidades":["#ffe94a","#1d1d1b"],"StudyHall":["#7b2a4a","#fff"],"CODE":["#f5951d","#1d1d1b"],"Ajedrez":["#e83be0","#fff"],"Inglés":["#e2231a","#fff"],"Lecto":["#2e8b2e","#fff"]};
@@ -176,8 +182,8 @@ let DESC={"Abrir puertas":"Ayudar al alumno a bajar del auto y sus cosas, dirigi
 let RR=[{role:"Comedor",menor:"C",mayor:"D",only:0},{role:"Patio trasero",menor:"B2",mayor:"E",only:0},{role:"Patio delantero",menor:"B1",mayor:"F",only:2},{role:"Tarja",menor:"D",mayor:"F",only:1}];
 const RD=JSON.stringify({ENT,SAL,DESC,RR});
 const GM=["A","B1","B2","C"],GY=["D","E","F"];
-const AO=[5,4,3,2,null],DO=[2,1,0,6,null],DTS=Date.UTC(2026,10,23,12);
-function def(){const days=[];for(let d=0;d<5;d++){const o={};if(AO[d]===null){days.push({off:"Capacitación docente"});continue}GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(AO[d]+i+r)%7]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(DO[d]+i+r)%7]));days.push(o)}return{label:"23 al 26 de noviembre 2026",days}}
+const AO=[3,2,1,0,6],DO=[0,6,5,4,3],DTS=Date.UTC(2026,11,7,12);
+function def(){const days=[];for(let d=0;d<5;d++){const o={};if(AO[d]===null){days.push({off:"Capacitación docente"});continue}GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(AO[d]+i+r)%7]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(DO[d]+i+r)%7]));if(d===4){[...GM,...GY].forEach(g=>o[g]=o[g].slice(0,GM.includes(g)?3:4));o.fest="Festival de Navidad"}days.push(o)}return{label:"7 al 11 de diciembre 2026",days}}
 let sch=def(),sub="Lecto",day=0;
 try{const rl=localStorage.getItem("roles");if(rl){const o=JSON.parse(rl);ENT=o.ENT;SAL=o.SAL;DESC=o.DESC;RR=o.RR}}catch(e){}
 try{const a=localStorage.getItem("sch");if(a){const o=JSON.parse(a);if(o.ts&&o.ts>DTS)sch=o}const b=localStorage.getItem("sub");if(S.includes(b))sub=b}catch(e){}
@@ -193,7 +199,7 @@ function slots(d){const r=[];[...GM,...GY].forEach(g=>{const tm=GM.includes(g)?M
 function events(d,sb){if(sch.days[d].off)return[];const mine=slots(d).filter(x=>x.subj===sb).sort((a,b)=>a.s-b.s),tc=T[sb],ev=[];
 ev.push({s:450,e:480,k:"role",n:"Entrada",role:ENT[tc]});
 mine.forEach(x=>ev.push({s:x.s,e:x.e,k:"class",n:"Clase · grupo "+x.g}));
-const fr=[];let c=480;mine.forEach(x=>{if(x.s>c)fr.push([c,x.s]);c=Math.max(c,x.e)});if(c<900)fr.push([c,900]);
+const fr=[];let c=480;mine.forEach(x=>{if(x.s>c)fr.push([c,x.s]);c=Math.max(c,x.e)});const fe=sch.days[d].fest,en=fe?Math.max(720,c):900;if(fe)ev.push({s:en,e:900,k:"fest",n:fe});if(c<en)fr.push([c,en]);
 fr.forEach(([a,b])=>{const pts=[a,b];RC.forEach(r=>[r[2],r[3]].forEach(p=>{if(p>a&&p<b)pts.push(p)}));pts.sort((x,y)=>x-y);
 for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],r=RC.find(r=>p>=r[2]&&q<=r[3]);
 if(r){const last=mine.filter(x=>x.e<=p).sort((x,y)=>y.e-x.e)[0];let role=null;
@@ -379,15 +385,30 @@ const cl=WCOL.slice().sort(()=>Math.random()-.5),sz=[.6,.8,1,1.25,1.5].sort(()=>
 const n=1+Math.floor(Math.random()*5);for(let i=0;i<n;i++){const w=mkw(i);w.c=cl[i];w.sc=sz[i];ws.push(w)}btn.classList.add("on");btn.setAttribute("aria-pressed","true");last=performance.now();raf=requestAnimationFrame(loop)};
 })();
 const GL=[...GM,...GY],bd=$("bd"),md=n=>((n%7)+7)%7,BR=[];
-function mkDay(a){const o={};GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[md(a+i+r)]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[md(a+4+i+r)]));return o}
+function mkDay(a,f){const o={};GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[md(a+i+r)]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[md(a+4+i+r)]));if(f){GL.forEach(g=>o[g]=o[g].slice(0,GM.includes(g)?3:4));o.fest=f}return o}
 function offA(g,sb){const i=GM.includes(g)?GM.indexOf(g):GY.indexOf(g)+4;return md(S.indexOf(sb)-i)}
-DN.forEach((n,i)=>{const r=document.createElement("div");r.innerHTML="<div class='br'><b>"+n+"</b><select class='bg'>"+GL.map(g=>"<option>"+g+"</option>").join("")+"</select><select class='bs'>"+S.map(s=>"<option>"+s+"</option>").join("")+"<option value='off'>Sin clases</option></select></div><input class='bo' placeholder='Motivo (asueto, capacitación…)' style='display:none'>";
-const s=r.querySelector(".bs"),o=r.querySelector(".bo");s.onchange=()=>{o.style.display=s.value==="off"?"":"none"};$("br").append(r);BR.push({g:r.querySelector(".bg"),s,o})});
-function bfill(){$("bl").value=sch.label||"";BR.forEach((x,i)=>{const d=sch.days[i];x.g.value="A";if(d.off){x.s.value="off";x.o.value=d.off;x.o.style.display=""}else{x.s.value=d.A[0];x.o.style.display="none"}})}
+DN.forEach((n,i)=>{const r=document.createElement("div");r.innerHTML="<div class='br'><b>"+n+"</b><select class='bg'>"+GL.map(g=>"<option>"+g+"</option>").join("")+"</select><select class='bs'>"+S.map(s=>"<option>"+s+"</option>").join("")+"<option value='off'>Sin clases</option></select></div><input class='bo' placeholder='Evento desde las 12:00 (opcional)'>";
+const s=r.querySelector(".bs"),o=r.querySelector(".bo");s.onchange=()=>{o.placeholder=s.value==="off"?"Motivo (asueto, capacitación…)":"Evento desde las 12:00 (opcional)"};$("br").append(r);BR.push({g:r.querySelector(".bg"),s,o})});
+function bfill(){$("bl").value=sch.label||"";BR.forEach((x,i)=>{const d=sch.days[i];x.g.value="A";if(d.off){x.s.value="off";x.o.value=d.off}else{x.s.value=d.A[0];x.o.value=d.fest||""}x.s.onchange()})}
 $("bld").onclick=async()=>{if(!await ask())return;bfill();bd.classList.add("on")};
 $("bx").onclick=()=>bd.classList.remove("on");bd.onclick=e=>{if(e.target===bd)bd.classList.remove("on")};
 $("bauto").onclick=()=>{const d0=BR.findIndex(x=>x.s.value!=="off");if(d0<0)return;const a0=offA(BR[d0].g.value,BR[d0].s.value);BR.forEach((x,d)=>{if(x.s.value!=="off"){x.g.value="A";x.s.value=S[md(a0+d0-d)]}})};
-$("bsave").onclick=()=>{const days=BR.map(x=>x.s.value==="off"?{off:x.o.value.trim()||"Día sin clases"}:mkDay(offA(x.g.value,x.s.value)));sch={label:$("bl").value.trim()||"Semana nueva",days,ts:Date.now()};try{localStorage.setItem("sch",JSON.stringify(sch))}catch(e){}head();draw();bd.classList.remove("on");$("msg").textContent="Horario armado y guardado."};
+$("bsave").onclick=()=>{const days=BR.map(x=>x.s.value==="off"?{off:x.o.value.trim()||"Día sin clases"}:mkDay(offA(x.g.value,x.s.value),x.o.value.trim()));sch={label:$("bl").value.trim()||"Semana nueva",days,ts:Date.now()};try{localStorage.setItem("sch",JSON.stringify(sch))}catch(e){}head();draw();bd.classList.remove("on");$("msg").textContent="Horario armado y guardado."};
+const TL=S.map(s=>T[s]),ER=["Abrir puertas","Cancha de fútbol","Patio delantero","Cafetera","Baños pasillo delantero"],SR=["Puerta","Orden rotación menor","Orden rotación mayor","Abrir puertas"],rp=$("rp"),shf=a=>a.slice().sort(()=>Math.random()-.5);
+const ro=(a,s)=>"<option value=''>Sin rol</option>"+a.map(x=>"<option"+(x===s?" selected":"")+">"+x+"</option>").join(""),go=(s)=>GL.map(g=>"<option"+(g===s?" selected":"")+">"+g+"</option>").join("");
+function rfill(){const row=(t,a,s)=>"<div class='rr' style='grid-template-columns:1fr 1.4fr'><span>"+t+"</span><select data-t='"+t+"'>"+ro(a,s)+"</select></div>";
+$("rE").innerHTML=TL.map(t=>row(t,ER,ENT[t])).join("");$("rS").innerHTML=TL.map(t=>row(t,SR,SAL[t])).join("");
+$("rC").innerHTML=RR.map((r,i)=>"<div class='rr' style='grid-template-columns:1.2fr 1fr 1fr'><span>"+r.role+(r.only?" ("+(r.only===1?"1.º":"2.º")+" mayor)":"")+"</span><select data-i='"+i+"' data-k='menor'>"+go(r.menor)+"</select><select data-i='"+i+"' data-k='mayor'>"+go(r.mayor)+"</select></div>").join("")}
+function sugE(){const sl=["Abrir puertas","Abrir puertas","Abrir puertas","Cancha de fútbol","Patio delantero","Cafetera","Baños pasillo delantero"],p=shf(TL);$("rE").querySelectorAll("select").forEach(s=>{s.value=sl[p.indexOf(s.dataset.t)]||""})}
+function sugS(){const sl=["Puerta","Orden rotación menor","Orden rotación mayor","Abrir puertas","Abrir puertas","Abrir puertas"],p=shf(TL);$("rS").querySelectorAll("select").forEach(s=>{s.value=sl[p.indexOf(s.dataset.t)]||""})}
+function sugC(){const m=shf(["A","B1","B2","C","D"]),y=shf(["D","E","F"]);$("rC").querySelectorAll("select").forEach(s=>{const i=+s.dataset.i,r=RR[i].role;s.value=s.dataset.k==="menor"?m[i]:(r==="Comedor"?y[0]:r==="Patio trasero"?y[1]:y[2])})}
+$("sE").onclick=sugE;$("sS").onclick=sugS;$("sC").onclick=sugC;$("rsug").onclick=()=>{sugE();sugC();sugS()};
+$("rld").onclick=async()=>{if(!await ask())return;rfill();rp.classList.add("on")};
+$("rx").onclick=()=>rp.classList.remove("on");rp.onclick=e=>{if(e.target===rp)rp.classList.remove("on")};
+$("rsave").onclick=()=>{const nE={},nS={};$("rE").querySelectorAll("select").forEach(s=>{if(s.value)nE[s.dataset.t]=s.value});$("rS").querySelectorAll("select").forEach(s=>{if(s.value)nS[s.dataset.t]=s.value});
+const nR=RR.map(r=>({...r}));$("rC").querySelectorAll("select").forEach(s=>{nR[+s.dataset.i][s.dataset.k]=s.value});
+const dup=a=>{const c={};Object.values(a).forEach(v=>c[v]=(c[v]||0)+1);return Object.keys(c).filter(k=>c[k]>1&&k!=="Abrir puertas")},dd=[...dup(nE),...dup(nS)];
+ENT=nE;SAL=nS;RR=nR;try{localStorage.setItem("roles",JSON.stringify({ENT,SAL,DESC,RR}))}catch(e){}draw();rp.classList.remove("on");$("msg").textContent="Roles guardados."+(dd.length?" Ojo, hay roles repetidos: "+dd.join(", ")+".":"")};
 if(typeof claude==="undefined")["up","upr"].forEach(i=>$(i).style.display="none");
 let gdDay=day;
 function gdraw(){$("gdd").querySelectorAll(".day").forEach((b,i)=>b.classList.toggle("on",i===gdDay));
