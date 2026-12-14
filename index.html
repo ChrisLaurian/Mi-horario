@@ -148,7 +148,7 @@ header,.hb{flex-wrap:wrap}
 <div class="card"><div id="tl"></div></div>
 <div class="sec"><p class="lab">Horario y roles</p><div class="tools">
 <button class="t" id="bld">Armar horario</button><button class="t" id="up">Reemplazar horario (imagen)</button><input type="file" id="f" accept="image/*" hidden>
-<button class="t" id="rs">Restaurar 7–11 dic</button>
+<button class="t" id="rs">Restaurar 14–18 dic</button>
 <button class="t" id="rld">Armar roles</button><button class="t" id="upr">Reemplazar roles (imagen)</button><input type="file" id="fr" accept="image/*" hidden>
 <button class="t" id="rsr">Restaurar roles</button>
 <label class="mut">Hora de prueba <input type="time" id="sim"></label></div></div>
@@ -182,8 +182,8 @@ let DESC={"Abrir puertas":"Ayudar al alumno a bajar del auto y sus cosas, dirigi
 let RR=[{role:"Comedor",menor:"C",mayor:"D",only:0},{role:"Patio trasero",menor:"B2",mayor:"E",only:0},{role:"Patio delantero",menor:"B1",mayor:"F",only:2},{role:"Tarja",menor:"D",mayor:"F",only:1}];
 const RD=JSON.stringify({ENT,SAL,DESC,RR});
 const GM=["A","B1","B2","C"],GY=["D","E","F"];
-const AO=[3,2,1,0,6],DO=[0,6,5,4,3],DTS=Date.UTC(2026,11,7,12);
-function def(){const days=[];for(let d=0;d<5;d++){const o={};if(AO[d]===null){days.push({off:"Capacitación docente"});continue}GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(AO[d]+i+r)%7]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(DO[d]+i+r)%7]));if(d===4){[...GM,...GY].forEach(g=>o[g]=o[g].slice(0,GM.includes(g)?3:4));o.fest="Festival de Navidad"}days.push(o)}return{label:"7 al 11 de diciembre 2026",days}}
+const AO=[5,4,3,2,null],DO=[2,1,0,6,null],DTS=Date.UTC(2026,11,14,12);
+function def(){const days=[];for(let d=0;d<5;d++){const o={};if(AO[d]===null){days.push({off:"Posada"});continue}GM.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(AO[d]+i+r)%7]));GY.forEach((g,i)=>o[g]=[0,1,2,3,4,5].map(r=>S[(DO[d]+i+r)%7]));days.push(o)}return{label:"14 al 18 de diciembre 2026",days}}
 let sch=def(),sub="Lecto",day=0;
 try{const rl=localStorage.getItem("roles");if(rl){const o=JSON.parse(rl);ENT=o.ENT;SAL=o.SAL;DESC=o.DESC;RR=o.RR}}catch(e){}
 try{const a=localStorage.getItem("sch");if(a){const o=JSON.parse(a);if(o.ts&&o.ts>DTS)sch=o}const b=localStorage.getItem("sub");if(S.includes(b))sub=b}catch(e){}
